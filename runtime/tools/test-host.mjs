@@ -3,7 +3,9 @@
 // um das Protokoll ohne Mac zu prüfen. Lädt einen Befehl, beantwortet die API-Aufrufe
 // minimal, hält den Render-Baum nach und löst optional eine Aktion aus.
 //
-// Aufruf: node test-host.mjs <runtime.js> <extension-dir> <command> [--action <titel>] [--search <text>]
+// Aufruf: node test-host.mjs <runtime.js> <extension-dir> <command>
+//           [--search <text>] [--action <titel>] [--pref name=wert]… [--arg name=wert]… [--wait <ms>]
+// <extension-dir> ist ein gebauter Ordner (build-extension.mjs): package.json + <command>.js
 
 import { spawn } from "node:child_process";
 import { mkdtempSync } from "node:fs";
@@ -14,6 +16,20 @@ const [runtime, extDir, command] = process.argv.slice(2);
 const argValue = (flag) => { const i = process.argv.indexOf(flag); return i >= 0 ? process.argv[i + 1] : undefined; };
 const actionTitle = argValue("--action");
 const searchText = argValue("--search");
+const waitMs = Number(argValue("--wait") ?? 800);
+const pairs = (flag) => Object.fromEntries(process.argv.flatMap((v, i) => (v === flag && process.argv[i + 1] ? [process.argv[i + 1]] : []))
+	.map((kv) => { const at = kv.indexOf("="); return [kv.slice(0, at), kv.slice(at + 1)]; }));
+const manifest = JSON.parse((await import("node:fs")).readFileSync(join(extDir, "package.json"), "utf8"));
+const commandInfo = (manifest.commands ?? []).find((c) => c.name === command);
+if (!commandInfo) { console.error(`Befehl "${command}" fehlt in package.json`); process.exit(1); }
+const modeMap = { view: "View", "no-view": "NoView", "menu-bar": "NoView" };
+const mode = modeMap[commandInfo.mode ?? "view"] ?? "View";
+// Voreinstellungen aus dem Manifest (default), überschrieben mit --pref
+const preferences = Object.fromEntries([...(manifest.preferences ?? []), ...(commandInfo.preferences ?? [])]
+	.map((p) => [p.name, p.default ?? (p.type === "checkbox" ? false : "")]));
+Object.assign(preferences, pairs("--pref"));
+const missing = [...(manifest.preferences ?? []), ...(commandInfo.preferences ?? [])].filter((p) => p.required && !preferences[p.name]);
+if (missing.length) console.log(`[host] Warnung: Pflicht-Einstellungen fehlen: ${missing.map((p) => p.name).join(", ")} (mit --pref name=wert setzen)`);
 
 const child = spawn(process.execPath, [runtime], { stdio: ["pipe", "pipe", "inherit"] });
 let buffer = Buffer.alloc(0);
@@ -84,7 +100,11 @@ async function handleExtensionMessage(raw) {
 		case "Storage/set": storage.set(p.key, p.value); log(`Storage ${p.key}=${JSON.stringify(p.value)}`); replyToExtension(msg.id, null); break;
 		case "Storage/list": replyToExtension(msg.id, Object.fromEntries(storage)); break;
 		case "Clipboard/copy": log(`Clipboard: ${JSON.stringify(p.content)}`); replyToExtension(msg.id, null); break;
-		default: log(`(unbeantwortet) ${msg.method}`); replyToExtension(msg.id, null);
+		case "Application/open": log(`Öffnen: ${p.target}${p.appId ? ` mit ${p.appId}` : ""}`); replyToExtension(msg.id, null); break;
+		case "UI/closeMainWindow": log("Fenster schließen"); replyToExtension(msg.id, null); break;
+		case "UI/pushView": log("Ansicht geöffnet (push)"); replyToExtension(msg.id, null); break;
+		case "UI/popView": log("Ansicht geschlossen (pop)"); replyToExtension(msg.id, null); break;
+		default: log(`(vom Test-Host nicht umgesetzt) ${msg.method} ${JSON.stringify(p).slice(0, 120)}`); replyToExtension(msg.id, null);
 	}
 }
 
@@ -109,9 +129,9 @@ child.stdout.on("data", (chunk) => {
 const support = mkdtempSync(join(tmpdir(), "krnr-ext-"));
 const load = await request("Manager/load", {
 	opts: {
-		mode: "View", env: "Production", vicinae_path: support, entrypoint: join(extDir, `${command}.js`),
-		is_raycast: true, command_name: command, extension_id: "krnr-demo", extension_name: "krnr-demo",
-		owner_or_author_name: "akrnr", arguments: {}, preferences: { token: "" }, launch_context: {},
+		mode, env: "Production", vicinae_path: support, entrypoint: join(extDir, `${command}.js`),
+		is_raycast: true, command_name: command, extension_id: manifest.name, extension_name: manifest.name,
+		owner_or_author_name: manifest.owner ?? manifest.author ?? "", arguments: pairs("--arg"), preferences, launch_context: {},
 		launch_type: "User", capabilities: { browserExtension: false, windowManagement: false, wallpaper: false, fileSearch: false },
 	},
 });
@@ -120,7 +140,7 @@ log("Sitzung", session);
 const ready = await request("Manager/ready", { session_id: session });
 log("ready", JSON.stringify(ready));
 
-await new Promise((r) => setTimeout(r, 800));
+await new Promise((r) => setTimeout(r, waitMs));
 console.log("\n--- Render-Baum ---");
 dump(viewRoot);
 

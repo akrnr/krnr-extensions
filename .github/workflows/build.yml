@@ -25,11 +25,11 @@ jobs:
       - name: Protokolltest (Demo-Erweiterung)
         run: |
           set -euo pipefail
-          ESB=runtime/vendor/extension-manager/node_modules/.bin/esbuild
-          $ESB runtime/tests/demo/src/index.tsx --bundle --platform=node --format=cjs --jsx=automatic \
-            --external:@raycast/api --external:react --external:react/jsx-runtime --outfile=runtime/tests/demo/out/index.js
-          node runtime/tools/test-host.mjs runtime/dist/runtime.js runtime/tests/demo/out index --search lap --action Toast | tee test.log
+          node runtime/tools/build-extension.mjs runtime/tests/demo --out runtime/tests/demo/out
+          node runtime/tools/test-host.mjs runtime/dist/runtime.js runtime/tests/demo/out index \
+            --search lap --action Toast --pref token=abc | tee test.log
           grep -q 'Toast (Success): Gewählt: Laptop LT-0042' test.log
+          grep -q 'list-item title="Laptop LT-0042"' test.log
       - uses: actions/upload-artifact@v4
         with:
           name: runtime
