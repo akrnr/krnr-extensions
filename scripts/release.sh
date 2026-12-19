@@ -28,7 +28,6 @@ export PATH="$ROOT/work/toolchain/node/bin:$PATH"
 REBUILD_RUNTIME=1 ./scripts/fetch-node.sh >/dev/null
 ./runtime/build.sh >/dev/null
 
-declare -A SHA SIZE
 for arch in arm64 x86_64; do
     log "Bauen $arch"
     ARCH="$arch" OUT_DIR="$STAGE/$arch" VERSION="$VERSION" SIGN_IDENTITY="$IDENTITY" ./scripts/build-app.sh | tail -2
@@ -40,8 +39,9 @@ for arch in arm64 x86_64; do
     spctl -a -vv -t exec "$app" 2>&1 | tail -2
     zip="$STAGE/krnr-Extensions-$VERSION-$arch.zip"
     ditto -c -k --sequesterRsrc --keepParent "$app" "$zip"
-    SHA[$arch]="$(shasum -a 256 "$zip" | awk '{print $1}')"
-    SIZE[$arch]="$(stat -f %z "$zip")"
+    # bash 3.2 (macOS): keine assoziativen Arrays → Dateien
+    shasum -a 256 "$zip" | awk '{print $1}' > "$STAGE/$arch.sha256"
+    stat -f %z "$zip" > "$STAGE/$arch.size"
     log "PACKAGE OK $arch: $(du -h "$zip" | cut -f1)"
 done
 
@@ -66,7 +66,7 @@ gh release create "$TAG" "$STAGE/krnr-Extensions-$VERSION-arm64.zip" "$STAGE/krn
     -R "$RELEASES_REPO" --target main --title "krnr Extensions $VERSION" --notes "$notes"
 base="https://github.com/$RELEASES_REPO/releases/download/$TAG"
 python3 - "$RELEASES_DIR/extensions.json" "$VERSION" "$MIN_DOCK" "$base" \
-    "${SHA[arm64]}" "${SIZE[arm64]}" "${SHA[x86_64]}" "${SIZE[x86_64]}" <<'PY'
+    "$(cat "$STAGE/arm64.sha256")" "$(cat "$STAGE/arm64.size")" "$(cat "$STAGE/x86_64.sha256")" "$(cat "$STAGE/x86_64.size")" <<'PY'
 import json, sys
 path, version, min_dock, base, sha_a, size_a, sha_x, size_x = sys.argv[1:]
 json.dump({
