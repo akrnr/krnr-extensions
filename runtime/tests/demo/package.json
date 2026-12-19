@@ -1,0 +1,3 @@
+{ "name": "krnr-demo", "title": "krnr Demo", "author": "akrnr", "license": "MIT",
+  "commands": [ { "name": "index", "title": "Demo-Liste", "mode": "view" } ],
+  "preferences": [ { "name": "token", "type": "password", "required": false, "title": "Token", "description": "API Token" } ] }

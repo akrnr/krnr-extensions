@@ -1,0 +1,10 @@
+.build/
+build/
+work/
+node_modules/
+runtime/dist/
+runtime/vendor/*/dist/
+runtime/vendor/api/src/api/proto/
+runtime/vendor/extension-manager/src/proto/
+.DS_Store
+*.xcuserstate
