@@ -26,6 +26,8 @@ else
     rm -rf "$OUT/node"
     mkdir -p "$OUT/node/bin" "$OUT/node/lib"
     lipo -create "$TMP/arm64/bin/node" "$TMP/x64/bin/node" -output "$OUT/node/bin/node"
+    # npm/npx (relative Verweise auf lib/node_modules/npm) – auch für den Bau ohne Homebrew-Node
+    cp -P "$TMP/arm64/bin/npm" "$TMP/arm64/bin/npx" "$OUT/node/bin/"
     # npm (reines JavaScript) für die Installation von Store-Erweiterungen
     cp -R "$TMP/arm64/lib/node_modules" "$OUT/node/lib/"
     cp "$TMP/arm64/LICENSE" "$OUT/node/LICENSE"

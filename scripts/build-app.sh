@@ -7,8 +7,10 @@ VERSION="${VERSION:-0.1.0}"
 BUILD_NUMBER="${BUILD_NUMBER:-$(git rev-list --count HEAD 2>/dev/null || echo 1)}"
 OUT="build/krnr Extensions.app"
 
-[[ -f runtime/dist/runtime.js ]] || ./runtime/build.sh
 ./scripts/fetch-node.sh
+# Eigenes Node für den Bau der Laufzeit (kein Homebrew nötig)
+export PATH="$PWD/work/toolchain/node/bin:$PATH"
+[[ -f runtime/dist/runtime.js && "${REBUILD_RUNTIME:-0}" != "1" ]] || ./runtime/build.sh
 
 ARCH_FLAGS=()
 [[ "${UNIVERSAL:-1}" == "1" ]] && ARCH_FLAGS=(--arch arm64 --arch x86_64)
