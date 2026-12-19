@@ -36,7 +36,8 @@ const out = args.includes("--install") ? installDir : resolve(flag("--out") ?? j
 // esbuild: ausdrücklich angegeben, aus dem Quellordner oder aus der krnr-Laufzeit.
 function findEsbuild() {
 	const explicit = flag("--esbuild");
-	if (explicit) return explicit;
+	// relativ zum Aufrufort, nicht zum Quellordner (esbuild läuft mit cwd = Quellordner)
+	if (explicit) return resolve(explicit);
 	const candidates = [
 		join(src, "node_modules", ".bin", "esbuild"),
 		join(dirname(fileURLToPath(import.meta.url)), "..", "vendor", "extension-manager", "node_modules", ".bin", "esbuild"),
