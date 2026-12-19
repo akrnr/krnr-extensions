@@ -8,7 +8,15 @@ jobs:
   runtime:
     runs-on: macos-15
     steps:
-      - uses: actions/checkout@v4
+      # actions/checkout kann (noch) keine SHA-256-Repos – daher von Hand.
+      - name: Checkout (SHA-256)
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git fetch -q --depth 1 origin "${GITHUB_SHA}"
+          git checkout -q FETCH_HEAD
       - uses: actions/setup-node@v4
         with:
           node-version: 22
