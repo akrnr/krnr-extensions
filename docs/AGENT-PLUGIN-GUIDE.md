@@ -5,11 +5,13 @@ Raycast extension** so it runs in **krnr Extensions**, the companion app that po
 **krnr Dock** (a macOS dock/launcher). This document is self-contained: you do not need any other
 context. Read it fully before changing code.
 
-> **Project status (Dec 2026):** the runtime and the headless test host work; the native krnr
-> Extensions app and the rendering in krnr Dock are in development. Until they ship, "done" means:
-> builds with `build-extension.mjs` and passes `test-host.mjs` (section 9). The test host answers
-> `UI/render`, toasts/HUD, `Storage/*`, `Clipboard/copy`, `Application/open`, push/pop and logs every
-> other API call as "not implemented by the test host" — that log line is **not** a failure.
+> **Project status (Dec 2026):** the runtime, the headless test host, the krnr Extensions app and
+> the native rendering in krnr Dock (List, Detail, actions/⌘K) work. `Form` and `Grid` are not
+> rendered yet. "Done" means: builds with `build-extension.mjs`, passes `test-host.mjs` (section 9)
+> and — if krnr Extensions is installed — runs from krnr Dock's search after `--install`.
+> The test host answers `UI/render`, toasts/HUD, `Storage/*`, `Clipboard/copy`, `Application/open`,
+> push/pop and logs every other API call as "not implemented by the test host" — that log line is
+> **not** a failure.
 
 ---
 
