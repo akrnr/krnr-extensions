@@ -1,0 +1,15 @@
+{
+  "releases": [
+    {
+      "version": "0.1.0",
+      "de": [
+        "Erste Version: führt Raycast-kompatible Erweiterungen für krnr Dock aus (Laufzeit auf Basis von Vicinae, mitgeliefertes signiertes Node).",
+        "Erweiterungen aus lokalen Ordnern oder aus dem öffentlichen Quellcode des Raycast-Stores; Einstellungen je Erweiterung, Passwörter im Schlüsselbund."
+      ],
+      "en": [
+        "First release: runs Raycast-compatible extensions for krnr Dock (runtime based on Vicinae, bundled signed Node).",
+        "Extensions from local folders or from the Raycast store's public source; per-extension settings, passwords in the Keychain."
+      ]
+    }
+  ]
+}
