@@ -23,12 +23,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         bridge.onDisconnect = { [weak self] connection in
             self?.sessions.closeAll(for: connection)
         }
+        // Ruhe geben: bei Schlaf, Bildschirm aus und Sperre läuft keine Erweiterung weiter.
+        let center = NSWorkspace.shared.notificationCenter
+        for name in [NSWorkspace.willSleepNotification, NSWorkspace.screensDidSleepNotification,
+                     NSWorkspace.sessionDidResignActiveNotification] {
+            center.addObserver(self, selector: #selector(rest), name: name, object: nil)
+        }
         do {
             try bridge.start()
         } catch {
             Log.info("Brücke konnte nicht starten: \(error)")
         }
         Log.info("krnr Extensions \(Self.version) gestartet, \(catalog.extensions.count) Erweiterung(en)")
+    }
+
+    @objc private func rest() {
+        sessions.rest()
     }
 
     func applicationWillTerminate(_ notification: Notification) {

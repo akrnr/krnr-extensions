@@ -149,6 +149,22 @@ final class SessionManager {
         runtime.stop()
     }
 
+    /// Mac schläft, Bildschirme aus oder Sitzung gesperrt: laufende Befehle beenden und Node
+    /// sofort stoppen (nicht erst nach der Leerlaufzeit). Beim Aufwachen startet nichts von selbst –
+    /// die Laufzeit kommt erst mit dem nächsten Befehl wieder.
+    func rest() {
+        idleStop?.cancel()
+        for id in Array(sessions.keys) {
+            runtime.request("Manager/unload", ["session_id": id])
+            end(id, reason: "sleep")
+        }
+        idleStop?.cancel()
+        if runtime.isRunning {
+            Log.info("Ruhezustand – Laufzeit wird beendet")
+            runtime.stop()
+        }
+    }
+
     // MARK: - Intern
 
     private func end(_ sessionID: String, reason: String) {
