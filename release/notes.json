@@ -1,6 +1,15 @@
 {
   "releases": [
     {
+      "version": "0.1.2",
+      "de": [
+        "Spotlight: Quellcode, Build-Ordner und Laufzeitdaten der Erweiterungen liegen in „.noindex“-Ordnern – Spotlight (mds, spotlightknowledged) indiziert die tausenden Dateien nicht mehr."
+      ],
+      "en": [
+        "Spotlight: extension sources, build folders and runtime data live in “.noindex” folders – Spotlight (mds, spotlightknowledged) no longer indexes those thousands of files."
+      ]
+    },
+    {
       "version": "0.1.1",
       "de": [
         "Hohe CPU-Last behoben: Die Liste der Erweiterungen wird nur noch bei echter Änderung als geändert gemeldet.",

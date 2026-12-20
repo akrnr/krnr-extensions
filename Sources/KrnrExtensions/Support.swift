@@ -38,10 +38,23 @@ enum Paths {
     }
     /// Installierte (gebaute) Erweiterungen: <name>/package.json + <befehl>.js
     static var extensions: URL { ensure(support.appendingPathComponent("extensions", isDirectory: true)) }
-    /// Laufzeitdaten je Erweiterung (support_path der Raycast-API)
-    static var runtimeData: URL { ensure(support.appendingPathComponent("runtime", isDirectory: true)) }
-    /// Quellcode aus dem Store (wird dort gebaut)
-    static var sources: URL { ensure(support.appendingPathComponent("sources", isDirectory: true)) }
+    /// Laufzeitdaten je Erweiterung (support_path der Raycast-API).
+    /// Ordner mit Endung ".noindex" lässt Spotlight aus – sonst indiziert es tausende Dateien
+    /// (node_modules, Caches) und spotlightknowledged/mds laufen lange mit hoher Last.
+    static var runtimeData: URL { noIndex("runtime") }
+    /// Quellcode aus dem Store (wird dort gebaut, enthält node_modules)
+    static var sources: URL { noIndex("sources") }
+
+    /// Ordner "<name>.noindex"; einen alten Ordner ohne Endung einmalig dorthin verschieben.
+    private static func noIndex(_ name: String) -> URL {
+        let target = support.appendingPathComponent("\(name).noindex", isDirectory: true)
+        let legacy = support.appendingPathComponent(name, isDirectory: true)
+        let fm = FileManager.default
+        if !fm.fileExists(atPath: target.path), fm.fileExists(atPath: legacy.path) {
+            try? fm.moveItem(at: legacy, to: target)
+        }
+        return ensure(target)
+    }
     static var storage: URL { ensure(support.appendingPathComponent("storage", isDirectory: true)) }
     static var logs: URL {
         let base = FileManager.default.urls(for: .libraryDirectory, in: .userDomainMask)[0]
