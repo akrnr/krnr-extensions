@@ -1,6 +1,15 @@
 {
   "releases": [
     {
+      "version": "0.1.1",
+      "de": [
+        "Hohe CPU-Last behoben: Die Liste der Erweiterungen wird nur noch bei echter Änderung als geändert gemeldet."
+      ],
+      "en": [
+        "Fixed high CPU usage: the extension list is only reported as changed when it actually changes."
+      ]
+    },
+    {
       "version": "0.1.0",
       "de": [
         "Erste Version: führt Raycast-kompatible Erweiterungen für krnr Dock aus (Laufzeit auf Basis von Vicinae, mitgeliefertes signiertes Node).",
