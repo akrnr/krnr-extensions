@@ -117,7 +117,9 @@ struct ExtensionManifest {
 /// Alle installierten Erweiterungen (Ordner unter Paths.extensions).
 final class ExtensionCatalog {
     private(set) var extensions: [ExtensionManifest] = []
+    /// Nur bei echter Änderung (sonst Schleife: krnr Dock lädt bei jeder Meldung neu).
     var onChange: (() -> Void)?
+    private var fingerprint = ""
 
     func reload() {
         let fm = FileManager.default
@@ -126,6 +128,18 @@ final class ExtensionCatalog {
         extensions = dirs.compactMap(ExtensionManifest.init(directory:)).sorted {
             $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending
         }
+        // Fingerabdruck: Ordner + Änderungszeit von package.json und Befehlsdateien
+        let current = extensions.map { manifest -> String in
+            let files = ["package.json"] + manifest.commands.map { "\($0.name).js" }
+            let stamps = files.map { name -> String in
+                let path = manifest.directory.appendingPathComponent(name).path
+                let date = (try? fm.attributesOfItem(atPath: path)[.modificationDate] as? Date) ?? nil
+                return "\(name)@\(date?.timeIntervalSince1970 ?? 0)"
+            }
+            return manifest.id + ":" + stamps.joined(separator: ",")
+        }.joined(separator: "|")
+        guard current != fingerprint else { return }
+        fingerprint = current
         onChange?()
     }
 
