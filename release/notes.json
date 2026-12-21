@@ -1,6 +1,15 @@
 {
   "releases": [
     {
+      "version": "0.1.3",
+      "de": [
+        "Datensicherheit: Nicht lesbare Einstellungs- oder LocalStorage-Dateien werden gesichert statt überschrieben."
+      ],
+      "en": [
+        "Data safety: unreadable settings or LocalStorage files are backed up instead of overwritten."
+      ]
+    },
+    {
       "version": "0.1.2",
       "de": [
         "Spotlight: Quellcode, Build-Ordner und Laufzeitdaten der Erweiterungen liegen in „.noindex“-Ordnern – Spotlight (mds, spotlightknowledged) indiziert die tausenden Dateien nicht mehr."

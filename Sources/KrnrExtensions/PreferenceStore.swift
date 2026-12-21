@@ -9,8 +9,14 @@ final class PreferenceStore {
     private static let keychainService = "at.akrnr.extensions.preferences"
 
     init() {
-        if let data = try? Data(contentsOf: url), let object = JSON.parse(data) as? [String: JSONObject] {
+        guard let data = try? Data(contentsOf: url) else { return }
+        if let object = JSON.parse(data) as? [String: JSONObject] {
             values = object
+        } else {
+            // Nicht lesbar: sichern statt beim nächsten Speichern überschreiben.
+            let backup = url.deletingLastPathComponent().appendingPathComponent("preferences-unreadable-\(Int(Date().timeIntervalSince1970)).json")
+            try? FileManager.default.moveItem(at: url, to: backup)
+            Log.info("preferences.json nicht lesbar – gesichert als \(backup.lastPathComponent)")
         }
     }
 
@@ -125,7 +131,17 @@ final class ExtensionStorage {
 
     private func load(_ extensionID: String) -> JSONObject {
         if let cached = cache[extensionID] { return cached }
-        let object = (try? Data(contentsOf: url(extensionID))).flatMap { JSON.parse($0) as? JSONObject } ?? [:]
+        let file = url(extensionID)
+        var object: JSONObject = [:]
+        if let data = try? Data(contentsOf: file) {
+            if let parsed = JSON.parse(data) as? JSONObject {
+                object = parsed
+            } else {
+                let backup = file.deletingPathExtension().appendingPathExtension("unreadable-\(Int(Date().timeIntervalSince1970)).json")
+                try? FileManager.default.moveItem(at: file, to: backup)
+                Log.info("LocalStorage \(extensionID) nicht lesbar – gesichert")
+            }
+        }
         cache[extensionID] = object
         return object
     }
